@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний семейный квест</title>
+  <style>
+    :root {
+      --bg1: #0d352e;
+      --bg2: #071e1b;
+      --bg3: #041214;
+      --card: rgba(255, 252, 245, 0.11);
+      --border: rgba(255, 215, 130, 0.36);
+      --gold: #ffd470;
+      --gold2: #f49d37;
+      --crimson: #e63946;
+      --emerald: #2ecc71;
+      --text: #fffaf0;
+      --muted: #d7e6df;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 212, 112, 0.22), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(230, 57, 70, 0.2), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(46, 204, 113, 0.18), transparent 45%),
+        linear-gradient(180deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 34px 18px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "🎄";
+      position: fixed;
+      bottom: 18px;
+      font-size: clamp(44px, 7vw, 92px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before { left: 24px; transform: rotate(-8deg); }
+    body::after { content: "🎁"; right: 24px; transform: rotate(8deg); }
+
+    .garland {
+      position: fixed; top: 0; left: 0; right: 0; height: 22px;
+      display: flex; justify-content: space-around; align-items: center;
+      pointer-events: none; z-index: 3; border-top: 2px solid rgba(255,255,255,0.18);
+    }
+    .bulb { width: 10px; height: 14px; border-radius: 50% 50% 60% 60%; animation: glow 1.8s ease-in-out infinite alternate; }
+    .bulb:nth-child(4n+1) { background: #ffd470; box-shadow: 0 0 12px #ffd470; }
+    .bulb:nth-child(4n+2) { background: #ff5c5c; box-shadow: 0 0 12px #ff5c5c; animation-delay: 0.45s; }
+    .bulb:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 0.9s; }
+    .bulb:nth-child(4n+4) { background: #2ecc71; box-shadow: 0 0 12px #2ecc71; animation-delay: 1.35s; }
+    @keyframes glow { 0% { opacity: 0.5; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1.08); } }
+
+    .music-fab {
+      position: fixed; top: 28px; right: 16px; z-index: 10;
+      background: rgba(255, 212, 112, 0.18); border: 1px solid rgba(255, 212, 112, 0.5);
+      color: var(--gold); border-radius: 999px; padding: 8px 14px;
+      font-size: 13px; font-weight: 700; cursor: pointer; backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .flake {
+      position: absolute; top: -12px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 6px rgba(255,255,255,0.6);
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(106vh) translateX(30px); } }
+
+    .app { width: 100%; max-width: 560px; position: relative; z-index: 1; margin-top: 10px; }
+
+    .header { text-align: center; margin-bottom: 18px; }
+    .header .pill {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.38), rgba(255, 212, 112, 0.25));
+      border: 1px solid rgba(255, 212, 112, 0.55); color: var(--gold);
+      font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 999px;
+      margin-bottom: 10px; letter-spacing: 0.6px;
+    }
+    .header h1 {
+      font-size: clamp(26px, 5vw, 36px); font-weight: 900; color: #fff;
+      text-shadow: 0 3px 22px rgba(255, 212, 112, 0.45); margin-bottom: 6px;
+    }
+    .header p { font-size: 14px; color: var(--muted); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 30px;
+      padding: clamp(18px, 4vw, 28px); backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    .hidden { display: none !important; }
+
+    .progress-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted);
+    }
+    .progress-bars { display: flex; gap: 6px; flex: 1; }
+    .progress-bar { flex: 1; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
+    .progress-bar.done { background: linear-gradient(90deg, var(--emerald), #7ef9b2); }
+
+    .roles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 6px; }
+    @media (min-width: 520px) {
+      .roles { grid-template-columns: repeat(3, 1fr); }
+      .role-btn { flex-direction: column; text-align: center; padding: 20px 14px; }
+    }
+    .role-btn {
+      display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 22px;
+      border: 1px solid rgba(255, 212, 112, 0.28);
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+      color: #fff; text-align: left; cursor: pointer; transition: transform 0.14s, border-color 0.2s;
+    }
+    .role-btn:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .role-btn:active { transform: scale(0.97); }
+    .role-icon {
+      width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; background: linear-gradient(135deg, rgba(255,212,112,0.3), rgba(230,57,70,0.22));
+      border: 1px solid rgba(255,212,112,0.4); flex-shrink: 0;
+    }
+    .role-title { font-size: 18px; font-weight: 800; color: var(--gold); }
+    .role-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 16px; font-size: 16px; font-weight: 800;
+      cursor: pointer; background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #211604;
+      box-shadow: 0 8px 24px rgba(244, 157, 55, 0.38); transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; box-shadow: none; margin-top: 10px;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .task-btn {
+      display: flex; justify-content: space-between; align-items: center; padding: 15px 18px;
+      border-radius: 18px; border: 1px solid rgba(255,212,112,0.22); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; gap: 10px;
+    }
+    .task-btn.done { border-color: var(--emerald); background: rgba(46,204,113,0.22); }
+    .badge {
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; flex-shrink: 0;
+      background: rgba(255,212,112,0.22); color: var(--gold);
+    }
+    .task-btn.done .badge { background: rgba(46,204,113,0.34); color: #e4ffef; }
+
+    .code-box { text-align: center; border-top: 1px solid rgba(255,212,112,0.22); padding-top: 16px; }
+    .code-inputs { display: flex; justify-content: center; gap: 10px; margin: 12px 0 14px; }
+    .code-inputs input {
+      width: 60px; height: 68px; border-radius: 16px; border: 2px solid rgba(255,212,112,0.5);
+      background: rgba(0,0,0,0.32); color: var(--gold); font-size: 30px; font-weight: 800; text-align: center; outline: none;
+    }
+    .code-inputs input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,212,112,0.25); }
+    .status-msg { text-align: center; font-size: 14px; min-height: 22px; color: var(--gold); margin-top: 10px; }
+
+    /* Пазл 4x4 */
+    .puzzle-grid-r4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin: 14px auto;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 215, 130, 0.16);
+      border: 2px solid rgba(255, 215, 130, 0.45);
+      max-width: 100%;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+    .puzzle-tile-r4 {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: #1c112a;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 0;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    }
+    .puzzle-tile-r4:hover { border-color: rgba(255, 209, 102, 0.75); }
+    .puzzle-tile-r4.selected {
+      border: 2px solid #ffd166;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.85);
+      transform: scale(0.95);
+      z-index: 2;
+    }
+    .puzzle-done-frame {
+      margin: 12px auto 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #ffd166;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      max-width: 100%;
+    }
+    .puzzle-done-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* Мемори 3D */
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; perspective: 700px; }
+    .mem-card { aspect-ratio: 1 / 1; border: none; background: transparent; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform 0.35s; }
+    .mem-card.open, .mem-card.matched { transform: rotateY(180deg); }
+    .mem-face { position: absolute; inset: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; }
+    .mem-front { background: linear-gradient(135deg, rgba(255,212,112,0.28), rgba(230,57,70,0.22)); border: 1px solid rgba(255,212,112,0.38); font-size: 22px; }
+    .mem-back { background: #fffaf0; font-size: clamp(24px, 5vw, 34px); transform: rotateY(180deg); }
+    .mem-card.matched .mem-back { background: #bbf7d0; }
+
+    /* Мама: цветочный три в ряд */
+    .m3-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--gold); margin: 8px 0 10px; }
+    .m3-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      background: rgba(0,0,0,0.32); padding: 8px; border-radius: 18px;
+      border: 1px solid rgba(255,212,112,0.32); max-width: 430px; margin: 0 auto;
+    }
+    .m3-cell {
+      aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08); font-size: clamp(20px, 4.5vw, 28px);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .m3-cell.selected { border-color: var(--gold); background: rgba(255,212,112,0.26); transform: scale(1.06); }
+
+    /* Папа: провода 5x5 */
+    .wire-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 14px auto; max-width: 350px; }
+    .wire-cell {
+      aspect-ratio: 1 / 1; border-radius: 12px; background: rgba(0,0,0,0.38); border: 2px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+    }
+    .wire-cell.live { border-color: var(--gold); background: rgba(255,212,112,0.18); box-shadow: 0 0 12px rgba(255,212,112,0.42); }
+    .wire-cell .tag { position: absolute; font-size: 14px; z-index: 2; pointer-events: none; }
+
+    /* Брат: волна */
+    .wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; margin: 8px 0; }
+    .wave span { width: 5px; height: 10px; border-radius: 99px; background: var(--gold); opacity: 0.4; }
+    .wave.playing span { opacity: 1; animation: eq 0.6s ease-in-out infinite alternate; }
+    .wave.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .wave.playing span:nth-child(3) { animation-delay: 0.3s; }
+    .wave.playing span:nth-child(4) { animation-delay: 0.2s; }
+    .wave.playing span:nth-child(5) { animation-delay: 0.4s; }
+    @keyframes eq { to { height: 28px; } }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .opt-btn { padding: 13px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .opt-btn.picked { background: rgba(46,204,113,0.34); border-color: var(--emerald); }
+    .opt-btn.wrong { background: rgba(230,57,70,0.4); border-color: var(--crimson); }
+
+    /* Раунд 4: Ловец подарков */
+    .catch-hud { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--gold); margin: 8px 0 10px; }
+    .catch-arena {
+      position: relative; width: 100%; height: 350px; border-radius: 20px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.45));
+      border: 2px solid rgba(255,212,112,0.35); touch-action: none; user-select: none;
+    }
+    .catch-item {
+      position: absolute; font-size: 32px; transform: translate(-50%, -50%); pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    }
+    .catch-basket {
+      position: absolute; bottom: 10px; width: 84px; height: 42px; transform: translateX(-50%);
+      border-radius: 14px; background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #211604; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(244,157,55,0.45);
+    }
+
+    .confetti { position: fixed; width: 8px; height: 12px; top: -15px; z-index: 99; animation: confetti-fall 2.8s linear forwards; }
+    @keyframes confetti-fall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="garland" id="garland"></div>
+  <div class="snow" id="snow"></div>
+
+  <button id="music-toggle" class="music-fab">🔇 Музыка</button>
+
+  <div class="app">
+    <div class="header">
+      <div class="pill">🎄 С НОВЫМ 2027 ГОДОМ</div>
+      <h1 id="main-title">Кто забирает подарок?</h1>
+      <p id="main-sub">Выбери своего персонажа и пройди 4 испытания</p>
+    </div>
+
+    <div id="screen-select" class="card">
+      <div class="roles">
+        <button class="role-btn" onclick="startRole('mama')">
+          <div class="role-icon">🌷</div>
+          <div>
+            <div class="role-title">Мама</div>
+            <div class="role-sub">-</div>
+          </div>
+        </button>
+        <button class="role-btn" onclick="startRole('papa')">
+          <div class="role-icon">🔧</div>
+          <div>
+            <div class="role-title">Папа</div>
+            <div class="role-sub">-</div>
+          </div>
+        </button>
+        <button class="role-btn" onclick="startRole('brat')">
+          <div class="role-icon">🎮</div>
+          <div>
+            <div class="role-title">Брат</div>
+            <div class="role-sub">-</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div id="screen-hub" class="card hidden">
+      <div class="progress-strip">
+        <span id="progress-label">Пройдено: 0 / 4</span>
+        <div class="progress-bars">
+          <div id="pbar-1" class="progress-bar"></div>
+          <div id="pbar-2" class="progress-bar"></div>
+          <div id="pbar-3" class="progress-bar"></div>
+          <div id="pbar-4" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="task-list">
+        <button id="task-btn-1" class="task-btn"><span>1. Семейные пазлы</span><span id="task-badge-1" class="badge">▶</span></button>
+        <button id="task-btn-2" class="task-btn"><span>2. Найди пару</span><span id="task-badge-2" class="badge">▶</span></button>
+        <button id="task-btn-3" class="task-btn"><span id="task-title-3">3. Спецзадание</span><span id="task-badge-3" class="badge">▶</span></button>
+        <button id="task-btn-4" class="task-btn"><span>4. Ловец подарков</span><span id="task-badge-4" class="badge">▶</span></button>
+      </div>
+
+      <div class="code-box">
+        <p style="font-size:14px;color:var(--muted);">Введи 4-значный код от финального раунда:</p>
+        <div class="code-inputs">
+          <input id="d1" maxlength="1" inputmode="numeric" />
+          <input id="d2" maxlength="1" inputmode="numeric" />
+          <input id="d3" maxlength="1" inputmode="numeric" />
+          <input id="d4" maxlength="1" inputmode="numeric" />
+        </div>
+        <button id="check-code-btn" class="btn">Открыть финальный раунд</button>
+        <p id="code-msg" class="status-msg"></p>
+      </div>
+      <button class="btn btn-secondary" onclick="backToSelect()">Сменить игрока</button>
+    </div>
+
+    <div id="screen-puzzle" class="card hidden">
+      <h2 id="puzzle-title" style="text-align:center;">Фото-пазл</h2>
+      <p id="puzzle-sub" style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px;">
+        Нажми на два фрагмента, чтобы поменять их местами
+      </p>
+      <div id="puzzle-board-wrap"></div>
+      <p id="puzzle-msg" class="status-msg"></p>
+      <button class="btn btn-secondary" onclick="showScreen('hub')">Назад</button>
+    </div>
+
+    <div id="screen-memory" class="card hidden">
+      <h2 style="text-align:center;">Найди пару</h2>
+      <div id="memory-grid" class="memory-grid"></div>
+      <p id="memory-msg" class="status-msg"></p>
+      <button class="btn btn-secondary" onclick="showScreen('hub')">Назад</button>
+    </div>
+
+    <div id="screen-custom" class="card hidden">
+      <div id="custom-content"></div>
+      <button id="custom-back-btn" class="btn btn-secondary" onclick="leaveCustomScreen()">Назад</button>
+    </div>
+
+    <div id="screen-final" class="card hidden">
+      <h2 id="final-title" style="text-align:center;color:var(--gold);">Финальный раунд 🎁</h2>
+      <p id="final-sub" style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px;">
+        Собери последнее фото, чтобы открыть расположения подарка
+      </p>
+      <div id="final-puzzle-wrap"></div>
+      <p id="final-msg" class="status-msg"></p>
+      <button class="btn btn-secondary" onclick="backToSelect()">В начало</button>
+    </div>
+  </div>
+
+  <script>
+    const garland = document.getElementById('garland');
+    for (let i = 0; i < 18; i++) { const b = document.createElement('div'); b.className = 'bulb'; garland.appendChild(b); }
+
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 38; i++) {
+      const f = document.createElement('div'); f.className = 'flake';
+      const s = 2 + Math.random() * 4.5;
+      f.style.width = `${s}px`; f.style.height = `${s}px`; f.style.left = `${Math.random() * 100}%`;
+      f.style.opacity = `${0.35 + Math.random() * 0.6}`; f.style.animationDuration = `${6 + Math.random() * 8}s`;
+      f.style.animationDelay = `${Math.random() * 5}s`; snow.appendChild(f);
+    }
+
+    // Фоновая новогодняя мелодия (Web Audio API) + автопауза при проигрывании треков
+    const bgSynth = (() => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let ctx = null;
+      let timer = null;
+      let step = 0;
+      let enabled = false;
+      let ducked = false;
+
+      // Мягкая новогодняя мелодия (ноты в Hz, 0 = пауза)
+      const notes = [
+        659.25, 659.25, 659.25, 0,
+        659.25, 659.25, 659.25, 0,
+        659.25, 783.99, 523.25, 587.33,
+        659.25, 0, 0, 0,
+        698.46, 698.46, 698.46, 698.46,
+        698.46, 659.25, 659.25, 659.25,
+        659.25, 587.33, 587.33, 659.25,
+        587.33, 0, 783.99, 0
+      ];
+
+      function playTone(freq) {
+        if (!ctx || !freq) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+
+      function startLoop() {
+        stopLoop();
+        timer = setInterval(() => {
+          if (!enabled || ducked) return;
+          playTone(notes[step % notes.length]);
+          step++;
+        }, 380);
+      }
+
+      function stopLoop() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+
+      return {
+        async toggle() {
+          if (!AudioCtx) return false;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === 'suspended') await ctx.resume();
+          enabled = !enabled;
+          ducked = false;
+          if (enabled) startLoop();
+          else stopLoop();
+          return enabled;
+        },
+        duck() {
+          ducked = true;
+          stopLoop();
+        },
+        async unduck() {
+          if (!enabled) return;
+          ducked = false;
+          if (ctx && ctx.state === 'suspended') await ctx.resume();
+          startLoop();
+        },
+        isEnabled() {
+          return enabled;
+        }
+      };
+    })();
+
+    const musicToggle = document.getElementById('music-toggle');
+    musicToggle.onclick = async () => {
+      const on = await bgSynth.toggle();
+      musicToggle.textContent = on ? '🔊 Музыка' : '🔇 Музыка';
+    };
+
+    const ROLES = {
+      mama: {
+        title: 'С Новым годом, мам! 🌷', sub: 'Пройди 4 испытания', code: '4279',
+        task3: '3. Цветочный три в ряд', puzzles: ['img/mama1.jpg', 'img/mama2.jpg'],
+        finalPhoto: 'img/mama_final.jpg',
+        memory: ['🌷', '🌹', '🌻', '🌺', '🌸', '🌼', '💐', '🪻'],
+        hint: 'Ищи свой подарок под ногами оленя!', renderCustom: renderMamaFlowerMatch
+      },
+      papa: {
+        title: 'С Новым годом, пап! 🔧', sub: 'Пройди 4 испытания', code: '8153',
+        task3: '3. Проводка (5×5)', puzzles: ['img/papa1.jpg', 'img/papa2.jpg'],
+        finalPhoto: 'img/papa_final.jpg',
+        memory: ['🔧', '🔨', '🪛', '⚙️', '🛞', '🚗', '🔋', '⛽'],
+        hint: 'Банки яро защищают твой подарок!', renderCustom: renderPapaWires
+      },
+      brat: {
+        title: 'С Новым годом, Андрей! 🎮', sub: 'Пройди 4 испытания', code: '3961',
+        task3: '3. Угадай музыку', puzzles: ['img/brat1.jpg', 'img/brat2.jpg'],
+        finalPhoto: 'img/brat_final.jpg',
+        memory: ['🎮', '🎧', '🕹️', '⚔️', '🧪', '🏆', '💎', '👾'],
+        hint: 'Ищи подарок рядом с турецким кубиком!', renderCustom: renderBratMusic
+      }
+    };
+
+    let currentRole = null;
+    const doneTasks = new Set();
+    let catchRaf = null;
+    const screens = ['select', 'hub', 'puzzle', 'memory', 'custom', 'final']
+      .reduce((acc, id) => { acc[id] = document.getElementById(`screen-${id}`); return acc; }, {});
+
+    function stopCatchLoop() {
+      if (catchRaf) { cancelAnimationFrame(catchRaf); catchRaf = null; }
+    }
+
+    function stopCustomAudio() {
+      const player = document.getElementById('audio-player');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
+      bgSynth.unduck();
+    }
+
+    function leaveCustomScreen() {
+      stopCatchLoop();
+      stopCustomAudio();
+      showScreen('hub');
+    }
+
+    function showScreen(name) {
+      if (name !== 'custom') {
+        stopCatchLoop();
+        stopCustomAudio();
+      }
+      Object.values(screens).forEach((s) => s.classList.add('hidden'));
+      screens[name].classList.remove('hidden');
+    }
+
+    function backToSelect() {
+      stopCatchLoop();
+      stopCustomAudio();
+      currentRole = null;
+      document.getElementById('main-title').textContent = 'Кто забирает подарок?';
+      document.getElementById('main-sub').textContent = 'Выбери своего персонажа и пройди 4 испытания';
+      showScreen('select');
+    }
+
+    function updateProgress() {
+      document.getElementById('progress-label').textContent = `Пройдено: ${doneTasks.size} / 4`;
+      [1, 2, 3, 4].forEach((n) => document.getElementById(`pbar-${n}`).classList.toggle('done', doneTasks.has(n)));
+    }
+
+    function startRole(key) {
+      stopCatchLoop();
+      stopCustomAudio();
+      currentRole = ROLES[key];
+      doneTasks.clear();
+      document.getElementById('main-title').textContent = currentRole.title;
+      document.getElementById('main-sub').textContent = currentRole.sub;
+      document.getElementById('task-title-3').textContent = currentRole.task3;
+      [1, 2, 3, 4].forEach((n) => {
+        document.getElementById(`task-btn-${n}`).classList.remove('done');
+        document.getElementById(`task-badge-${n}`).textContent = '▶';
+      });
+      ['d1', 'd2', 'd3', 'd4'].forEach((id) => document.getElementById(id).value = '');
+      document.getElementById('code-msg').textContent = '';
+      updateProgress();
+      showScreen('hub');
+    }
+
+    function completeTask(num) {
+      stopCustomAudio();
+      doneTasks.add(num);
+      document.getElementById(`task-btn-${num}`).classList.add('done');
+      document.getElementById(`task-badge-${num}`).textContent = `Цифра: ${currentRole.code[num - 1]}`;
+      updateProgress();
+      showScreen('hub');
+    }
+
+    function launchConfetti() {
+      const colors = ['#ffd470', '#ff5c5c', '#2ecc71', '#38bdf8', '#f472b6'];
+      for (let i = 0; i < 65; i++) {
+        const c = document.createElement('div'); c.className = 'confetti';
+        c.style.left = `${Math.random() * 100}%`; c.style.background = colors[i % colors.length];
+        c.style.animationDelay = `${Math.random() * 0.7}s`; document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3500);
+      }
+    }
+
+    // Универсальный 4x4 пазл
+    function getPuzzleBoardSize(imgObj) {
+      const ratio = (imgObj && imgObj.naturalWidth && imgObj.naturalHeight)
+        ? (imgObj.naturalWidth / imgObj.naturalHeight)
+        : 0.75;
+      if (ratio >= 1) {
+        const w = 440;
+        return { w, h: Math.round(w / ratio) };
+      }
+      const h = 420;
+      return { w: Math.round(h * ratio), h };
+    }
+
+    function mountPuzzle4x4({ wrap, imgUrl, fallbackUrl, onSolvedRender, onComplete }) {
+      const COLS = 4, ROWS = 4, TOTAL = COLS * ROWS;
+      const tiles = Array.from({ length: TOTAL }, (_, i) => i);
+      do {
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+        }
+      } while (tiles.every((v, i) => v === i));
+
+      let selectedIdx = null;
+      let activeUrl = imgUrl;
+
+      const img = new Image();
+      img.onload = () => render(getPuzzleBoardSize(img));
+      img.onerror = () => {
+        if (fallbackUrl && activeUrl !== fallbackUrl) {
+          activeUrl = fallbackUrl;
+          const fb = new Image();
+          fb.onload = () => render(getPuzzleBoardSize(fb));
+          fb.onerror = () => render({ w: 400, h: 400 });
+          fb.src = fallbackUrl;
+        } else {
+          render({ w: 400, h: 400 });
+        }
+      };
+      img.src = imgUrl;
+
+      function render(board) {
+        if (tiles.every((v, idx) => v === idx)) {
+          onSolvedRender(activeUrl, board, onComplete);
+          return;
+        }
+        wrap.innerHTML = `
+          <div class="puzzle-grid-r4" style="width:${board.w}px;height:${board.h}px;">
+            ${tiles.map((origIdx, idx) => {
+              const posX = ((origIdx % COLS) / (COLS - 1)) * 100;
+              const posY = (Math.floor(origIdx / COLS) / (ROWS - 1)) * 100;
+              const isSel = selectedIdx === idx;
+              return `
+                <button
+                  class="puzzle-tile-r4 ${isSel ? 'selected' : ''}"
+                  data-tile="${idx}"
+                  style="background-image:url('${activeUrl}');background-size:${COLS * 100}% ${ROWS * 100}%;background-position:${posX}% ${posY}%;"
+                  aria-label="Фрагмент пазла"
+                ></button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        wrap.querySelectorAll('[data-tile]').forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.tile);
+            if (selectedIdx === null) { selectedIdx = idx; render(board); }
+            else if (selectedIdx === idx) { selectedIdx = null; render(board); }
+            else {
+              [tiles[selectedIdx], tiles[idx]] = [tiles[idx], tiles[selectedIdx]];
+              selectedIdx = null;
+              render(board);
+            }
+          };
+        });
+      }
+    }
+
+    // 1. Семейные пазлы
+    let puzzleStage = 0;
+    document.getElementById('task-btn-1').onclick = () => { puzzleStage = 0; startPuzzleStage(); showScreen('puzzle'); };
+
+    function startPuzzleStage() {
+      const imgUrl = currentRole.puzzles[puzzleStage];
+      const titleEl = document.getElementById('puzzle-title');
+      const subEl = document.getElementById('puzzle-sub');
+      const wrap = document.getElementById('puzzle-board-wrap');
+      const msg = document.getElementById('puzzle-msg');
+
+      titleEl.textContent = `Фото-пазл ${puzzleStage + 1} из ${currentRole.puzzles.length}`;
+      subEl.textContent = 'Нажми на два фрагмента, чтобы поменять их местами';
+      msg.textContent = '';
+
+      mountPuzzle4x4({
+        wrap,
+        imgUrl,
+        onSolvedRender: (resolvedUrl, board, done) => {
+          const isLast = puzzleStage >= currentRole.puzzles.length - 1;
+          subEl.textContent = isLast ? 'Все фотографии собраны!' : 'Снимок восстановлен!';
+          wrap.innerHTML = `
+            <div class="puzzle-done-frame" style="width:${board.w}px;height:${board.h}px;">
+              <img src="${resolvedUrl}" alt="Готовое фото" />
+            </div>
+            <button class="btn" id="btn-puzzle-next">${isLast ? 'Завершить пазл' : 'Следующее фото →'}</button>
+          `;
+          msg.textContent = isLast ? `Первая цифра кода: ${currentRole.code[0]}` : '';
+          document.getElementById('btn-puzzle-next').onclick = done;
+        },
+        onComplete: () => {
+          if (puzzleStage < currentRole.puzzles.length - 1) { puzzleStage++; startPuzzleStage(); }
+          else completeTask(1);
+        }
+      });
+    }
+
+    // 2. Мемори
+    document.getElementById('task-btn-2').onclick = () => { renderMemory(); showScreen('memory'); };
+    function renderMemory() {
+      const grid = document.getElementById('memory-grid'); const msg = document.getElementById('memory-msg');
+      grid.innerHTML = ''; msg.textContent = 'Ходов: 0';
+      const deck = [...currentRole.memory, ...currentRole.memory].sort(() => Math.random() - 0.5);
+      let open = [], matched = 0, moves = 0, lock = false;
+      deck.forEach((sym) => {
+        const card = document.createElement('button'); card.className = 'mem-card'; card.dataset.sym = sym;
+        card.innerHTML = `<span class="mem-face mem-front">❄️</span><span class="mem-face mem-back">${sym}</span>`;
+        card.onclick = () => {
+          if (lock || card.classList.contains('open') || card.classList.contains('matched')) return;
+          card.classList.add('open'); open.push(card);
+          if (open.length === 2) {
+            lock = true; moves++; msg.textContent = `Ходов: ${moves}`;
+            const [a, b] = open;
+            if (a.dataset.sym === b.dataset.sym) {
+              a.classList.add('matched'); b.classList.add('matched'); matched++; open = []; lock = false;
+              if (matched === currentRole.memory.length) { msg.textContent = `Победа! Вторая цифра: ${currentRole.code[1]}`; setTimeout(() => completeTask(2), 1000); }
+            } else { setTimeout(() => { a.classList.remove('open'); b.classList.remove('open'); open = []; lock = false; }, 650); }
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // 3. Индивидуальные игры
+    document.getElementById('task-btn-3').onclick = () => { currentRole.renderCustom(document.getElementById('custom-content')); showScreen('custom'); };
+
+    function renderMamaFlowerMatch(root) {
+      const FLOWERS = ['🌷', '🌹', '🌻', '🌺', '🌸', '🌼'];
+      const SIZE = 6;
+      const TARGET = 12;
+      let board = Array.from({ length: SIZE * SIZE }, () => FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
+      let selected = null, cleared = 0, moves = 22, won = false;
+
+      function findMatches() {
+        const hit = new Set();
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE - 2; c++) {
+            const i = r * SIZE + c;
+            if (board[i] === board[i + 1] && board[i] === board[i + 2]) {
+              hit.add(i); hit.add(i + 1); hit.add(i + 2);
+            }
+          }
+        }
+        for (let c = 0; c < SIZE; c++) {
+          for (let r = 0; r < SIZE - 2; r++) {
+            const i = r * SIZE + c;
+            if (board[i] === board[i + SIZE] && board[i] === board[i + SIZE * 2]) {
+              hit.add(i); hit.add(i + SIZE); hit.add(i + SIZE * 2);
+            }
+          }
+        }
+        return hit;
+      }
+
+      function collapseMatches(hit) {
+        if (!hit.size) return 0;
+        cleared += hit.size;
+        for (let c = 0; c < SIZE; c++) {
+          const col = [];
+          for (let r = SIZE - 1; r >= 0; r--) {
+            const idx = r * SIZE + c;
+            if (!hit.has(idx)) col.push(board[idx]);
+          }
+          while (col.length < SIZE) col.push(FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
+          for (let r = SIZE - 1; r >= 0; r--) board[r * SIZE + c] = col[SIZE - 1 - r];
+        }
+        return hit.size;
+      }
+
+      let initial = findMatches();
+      while (initial.size) { collapseMatches(initial); initial = findMatches(); }
+      cleared = 0;
+
+      function draw(statusText = 'Меняй соседние цветы местами — собирай линии от 3 штук') {
+        root.innerHTML = `
+          <h2 style="text-align:center;">Цветочный три в ряд 💐</h2>
+          <div class="m3-top">
+            <span>Собрано: ${cleared} / ${TARGET}</span>
+            <span>Ходов: ${moves}</span>
+          </div>
+          <div class="m3-grid" id="m3-grid"></div>
+          <p class="status-msg" id="m3-msg">${statusText}</p>
+        `;
+        const grid = root.querySelector('#m3-grid');
+        board.forEach((sym, i) => {
+          const cell = document.createElement('button');
+          cell.className = `m3-cell ${selected === i ? 'selected' : ''}`;
+          cell.textContent = sym;
+          cell.onclick = () => {
+            if (won) return;
+            if (selected === null) { selected = i; draw(statusText); return; }
+            if (selected === i) { selected = null; draw(statusText); return; }
+            const r1 = Math.floor(selected / SIZE), c1 = selected % SIZE;
+            const r2 = Math.floor(i / SIZE), c2 = i % SIZE;
+            if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) { selected = i; draw(statusText); return; }
+
+            [board[selected], board[i]] = [board[i], board[selected]];
+            let matches = findMatches();
+            if (!matches.size) {
+              [board[selected], board[i]] = [board[i], board[selected]];
+              selected = null;
+              draw('Линии из 3+ не вышло — попробуй другой ход');
+              return;
+            }
+            moves--;
+            selected = null;
+            let chain = 0;
+            while (matches.size) {
+              collapseMatches(matches);
+              chain++;
+              matches = findMatches();
+            }
+            if (cleared >= TARGET) {
+              won = true;
+              draw(`Букет собран! Третья цифра: ${currentRole.code[2]}`);
+              setTimeout(() => completeTask(3), 1100);
+            } else if (moves <= 0) {
+              moves = 22; cleared = 0;
+              board = Array.from({ length: SIZE * SIZE }, () => FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
+              draw('Ходы кончились — обновил клумбу, пробуем ещё!');
+            } else {
+              draw(chain > 1 ? `Комбо ×${chain}! Продолжай!` : 'Отлично! Цветы убраны');
+            }
+          };
+          grid.appendChild(cell);
+        });
+      }
+      draw();
+    }
+
+    function renderPapaWires(root) {
+      root.innerHTML = `<h2 style="text-align:center;">Проведи ток ⚡ к ёлке 🎄</h2>
+        <p style="text-align:center;font-size:13px;color:#d7e6df;margin-top:4px;">Нажимай на секции, чтобы поворачивать провода</p>
+        <div id="wire-grid" class="wire-grid-5"></div><p id="wire-msg" class="status-msg"></p>`;
+      const BASE = { I: [1,0,1,0], L: [1,1,0,0], T: [1,1,0,1] };
+      const types = ['L','I','L','I','L','I','L','I','T','I','L','T','L','I','L','I','L','I','L','I','L','I','T','I','L'];
+      const rots = types.map(() => Math.floor(Math.random() * 4));
+      const getPorts = (idx) => { const b = BASE[types[idx]], r = rots[idx] % 4; return [b[(4-r)%4], b[(5-r)%4], b[(6-r)%4], b[(7-r)%4]]; };
+      const svgFor = (t, live) => {
+        const c = live ? '#ffd470' : '#7b939f';
+        if (t === 'I') return `<svg viewBox="0 0 60 60" width="44" height="44"><line x1="30" y1="0" x2="30" y2="60" stroke="${c}" stroke-width="8" stroke-linecap="round"/></svg>`;
+        if (t === 'L') return `<svg viewBox="0 0 60 60" width="44" height="44"><path d="M30 0 V30 H60" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        return `<svg viewBox="0 0 60 60" width="44" height="44"><path d="M0 30 H60 M30 0 V30" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      };
+      const grid = root.querySelector('#wire-grid'), msg = root.querySelector('#wire-msg');
+      let won = false;
+      function calcPowered() {
+        const live = new Set([0]), queue = [0];
+        const dirs = [{dr:-1,dc:0,m:0,o:2},{dr:0,dc:1,m:1,o:3},{dr:1,dc:0,m:2,o:0},{dr:0,dc:-1,m:3,o:1}];
+        while (queue.length) {
+          const cur = queue.shift(), r = Math.floor(cur/5), c = cur%5, mp = getPorts(cur);
+          for (const d of dirs) {
+            if (!mp[d.m]) continue;
+            const nr = r+d.dr, nc = c+d.dc;
+            if (nr<0||nr>=5||nc<0||nc>=5) continue;
+            const nxt = nr*5+nc;
+            if (!live.has(nxt) && getPorts(nxt)[d.o]) { live.add(nxt); queue.push(nxt); }
+          }
+        }
+        return live;
+      }
+      function render() {
+        const live = calcPowered(); grid.innerHTML = '';
+        types.forEach((t, i) => {
+          const cell = document.createElement('div'); const isLive = live.has(i);
+          cell.className = `wire-cell ${isLive ? 'live' : ''}`;
+          const inner = document.createElement('div'); inner.style.transform = `rotate(${rots[i]*90}deg)`; inner.style.display = 'flex';
+          inner.innerHTML = svgFor(t, isLive); cell.appendChild(inner);
+          if (i === 0) cell.insertAdjacentHTML('beforeend', '<span class="tag" style="top:2px;left:3px;">⚡</span>');
+          if (i === 24) cell.insertAdjacentHTML('beforeend', '<span class="tag" style="bottom:2px;right:3px;">🎄</span>');
+          cell.onclick = () => { if (won) return; rots[i] = (rots[i]+1)%4; render(); };
+          grid.appendChild(cell);
+        });
+        if (live.has(24) && !won) { won = true; msg.textContent = `Ёлка загорелась! Третья цифра: ${currentRole.code[2]}`; setTimeout(() => completeTask(3), 1100); }
+        else if (!won) msg.textContent = `Подключено секций: ${live.size} — доведи ток до 🎄`;
+      }
+      render();
+    }
+
+    function renderBratMusic(root) {
+      const tracks = [
+        {
+          file: 'audio/track1.mp3',
+          opts: [
+            'Linkin Park — Heavy',
+            'Linkin Park — One More Light',
+            'Linkin Park — Battle Symphony',
+            'Bring Me The Horizon — Follow You'
+          ],
+          ans: 'Linkin Park — Battle Symphony'
+        },
+        {
+          file: 'audio/track2.mp3',
+          opts: [
+            'Baby Lasagna - Rim Tim Tagi Dim',
+            'Linda Lampenius x Pete Parkkonen - Liekinheitin',
+            'Joost - Europapa',
+            'Sabaton – Resist And Bite'
+          ],
+          ans: 'Baby Lasagna - Rim Tim Tagi Dim'
+        },
+        {
+          file: 'audio/track3.mp3',
+          opts: [
+            'Martin Garrix — High on Life',
+            'Armin van Buuren — Blah Blah Blah',
+            'Hardwell — Spaceman',
+            'Justin Prime — City of Starlight',
+          ],
+          ans: 'Justin Prime — City of Starlight'
+        }
+      ];
+      let step = 0;
+      root.innerHTML = `<h2 id="music-title" style="text-align:center;">Трек 1 из 3</h2>
+        <div id="wave" class="wave"><span></span><span></span><span></span><span></span><span></span></div>
+        <audio id="audio-player" style="width:100%;margin:6px 0 12px;" controls></audio>
+        <div id="music-options" class="options-grid"></div><p id="music-msg" class="status-msg"></p>`;
+      const player = root.querySelector('#audio-player'), wave = root.querySelector('#wave');
+
+      player.onplay = () => {
+        wave.classList.add('playing');
+        bgSynth.duck();
+      };
+      player.onpause = () => {
+        wave.classList.remove('playing');
+        bgSynth.unduck();
+      };
+      player.onended = () => {
+        wave.classList.remove('playing');
+        bgSynth.unduck();
+      };
+
+      const load = () => {
+        const t = tracks[step];
+        const shuffled = [...t.opts].sort(() => Math.random() - 0.5);
+        root.querySelector('#music-title').textContent = `Трек ${step + 1} из ${tracks.length}`;
+        player.src = t.file;
+        const opts = root.querySelector('#music-options'), msg = root.querySelector('#music-msg');
+        opts.innerHTML = '';
+        msg.textContent = 'Включи трек и выбери правильный ответ';
+        shuffled.forEach((name) => {
+          const b = document.createElement('button');
+          b.className = 'opt-btn';
+          b.textContent = name;
+          b.onclick = () => {
+            if (name === t.ans) {
+              b.classList.add('picked');
+              player.pause();
+              if (step < tracks.length - 1) {
+                step++;
+                setTimeout(load, 700);
+              } else {
+                msg.textContent = `Все треки угаданы! Третья цифра: ${currentRole.code[2]}`;
+                setTimeout(() => completeTask(3), 1000);
+              }
+            } else {
+              b.classList.add('wrong');
+              msg.textContent = 'Мимо, попробуй ещё!';
+              setTimeout(() => b.classList.remove('wrong'), 500);
+            }
+          };
+          opts.appendChild(b);
+        });
+      };
+      load();
+    }
+
+    // 4. Раунд: Ловец подарков (пропускать всё остальное)
+    document.getElementById('task-btn-4').onclick = () => {
+      stopCatchLoop();
+      renderGiftCatch(document.getElementById('custom-content'));
+      showScreen('custom');
+    };
+
+    function renderGiftCatch(root) {
+      const GOAL = 12;
+      const GOODS = ['🎁', '🌷', '🦋', '🎄'];
+      const JUNK = ['🍂', '💣', '🧦', '🪾'];
+      let caught = 0, misses = 0, basketX = 50, items = [], lastSpawn = 0, lastTime = performance.now(), done = false;
+
+      root.innerHTML = `
+        <h2 style="text-align:center;">Ловец подарков 🎁</h2>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px;">
+          Лови подарки и звёзды — пропускай 🍂 💣 🧦 🪾 (двигай мышью, пальцем или ←/→)
+        </p>
+        <div class="catch-hud">
+          <span id="catch-score">Подарков: 0 / ${GOAL}</span>
+          <span id="catch-miss">Поймано мусора: 0</span>
+        </div>
+        <div class="catch-arena" id="catch-arena">
+          <div class="catch-basket" id="catch-basket" style="left:50%;">🧺</div>
+        </div>
+        <p class="status-msg" id="catch-msg">Собери ${GOAL} подарков!</p>
+      `;
+
+      const arena = root.querySelector('#catch-arena');
+      const basket = root.querySelector('#catch-basket');
+      const scoreEl = root.querySelector('#catch-score');
+      const missEl = root.querySelector('#catch-miss');
+      const msgEl = root.querySelector('#catch-msg');
+
+      const setBasketFromClientX = (clientX) => {
+        const rect = arena.getBoundingClientRect();
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        basketX = Math.max(12, Math.min(88, pct));
+        basket.style.left = `${basketX}%`;
+      };
+
+      arena.onpointermove = (e) => { if (!done) setBasketFromClientX(e.clientX); };
+      arena.onpointerdown = (e) => { if (!done) setBasketFromClientX(e.clientX); };
+
+      const keyHandler = (e) => {
+        if (screens.custom.classList.contains('hidden') || done) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') basketX = Math.max(12, basketX - 7);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') basketX = Math.min(88, basketX + 7);
+        basket.style.left = `${basketX}%`;
+      };
+      window.addEventListener('keydown', keyHandler);
+
+      function step(now) {
+        if (done || screens.custom.classList.contains('hidden')) {
+          window.removeEventListener('keydown', keyHandler);
+          return;
+        }
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (now - lastSpawn > 640) {
+          lastSpawn = now;
+          const isGood = Math.random() < 0.56;
+          const sym = isGood
+            ? GOODS[Math.floor(Math.random() * GOODS.length)]
+            : JUNK[Math.floor(Math.random() * JUNK.length)];
+          const el = document.createElement('div');
+          el.className = 'catch-item';
+          el.textContent = sym;
+          const x = 10 + Math.random() * 80;
+          const y = -24;
+          el.style.left = `${x}%`;
+          el.style.top = `${y}px`;
+          arena.appendChild(el);
+          items.push({ el, x, y, speed: 125 + Math.random() * 85, isGood });
+        }
+
+        const arenaH = arena.clientHeight || 350;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.speed * dt;
+          it.el.style.top = `${it.y}px`;
+
+          const hitBasket = it.y >= arenaH - 56 && it.y <= arenaH - 18 && Math.abs(it.x - basketX) < 13;
+          if (hitBasket) {
+            it.el.remove();
+            items.splice(i, 1);
+            if (it.isGood) {
+              caught++;
+              scoreEl.textContent = `Подарков: ${caught} / ${GOAL}`;
+              msgEl.textContent = 'Подарок пойман! 🎁';
+              if (caught >= GOAL) {
+                done = true;
+                msgEl.textContent = `Отлично! Четвёртая цифра: ${currentRole.code[3]}`;
+                items.forEach((o) => o.el.remove());
+                setTimeout(() => completeTask(4), 1000);
+                return;
+              }
+            } else {
+              misses++;
+              caught = Math.max(0, caught - 1);
+              scoreEl.textContent = `Подарков: ${caught} / ${GOAL}`;
+              missEl.textContent = `Поймано мусора: ${misses}`;
+              msgEl.textContent = 'Ой, это мусор! -1 подарок';
+            }
+          } else if (it.y > arenaH + 30) {
+            it.el.remove();
+            items.splice(i, 1);
+          }
+        }
+        catchRaf = requestAnimationFrame(step);
+      }
+      catchRaf = requestAnimationFrame(step);
+    }
+
+    // 4-значный код -> Финальный пазл
+    const inputs = ['d1', 'd2', 'd3', 'd4'].map((id) => document.getElementById(id));
+    inputs.forEach((inp, i) => inp.addEventListener('input', () => {
+      if (inp.value && i < 3) inputs[i + 1].focus();
+    }));
+
+    document.getElementById('check-code-btn').onclick = () => {
+      const entered = inputs.map((i) => i.value.trim()).join('');
+      const msg = document.getElementById('code-msg');
+      if (entered === currentRole.code) {
+        msg.textContent = '';
+        startFinalPuzzle();
+        showScreen('final');
+      } else {
+        msg.textContent = 'Код не подходит, проверь все 4 цифры!';
+      }
+    };
+
+    function startFinalPuzzle() {
+      const wrap = document.getElementById('final-puzzle-wrap');
+      const sub = document.getElementById('final-sub');
+      const msg = document.getElementById('final-msg');
+      sub.textContent = 'Собери последнее фото, чтобы открыть новогоднее поздравление';
+      msg.textContent = '';
+
+      mountPuzzle4x4({
+        wrap,
+        imgUrl: currentRole.finalPhoto,
+        fallbackUrl: currentRole.puzzles[0],
+        onSolvedRender: (resolvedUrl, board) => {
+          sub.textContent = 'Финальный пазл собран!';
+          wrap.innerHTML = `
+            <div class="puzzle-done-frame" style="width:${board.w}px;height:${board.h}px;">
+              <img src="${resolvedUrl}" alt="Финальное фото" />
+            </div>
+            <p style="text-align:center;font-size:15px;margin-bottom:10px;">${currentRole.hint}</p>
+          `;
+          msg.textContent = 'С Новым 2027 годом! 🎉';
+          launchConfetti();
+        },
+        onComplete: () => {}
+      });
+    }
+  </script>
+</body>
+</html>
